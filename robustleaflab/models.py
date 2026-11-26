@@ -11,7 +11,6 @@ from torchvision import models, transforms
 from .backbone import load_dino, verify
 from .directional import DirectionalReview
 
-
 ROOT = Path(__file__).resolve().parent.parent
 CLASSES = ("healthy", "early_blight", "late_blight")
 MODEL_NAMES = ("a42", "c42", "ac42", "ac42-finetuned", "dino-subtype", "dino-health", "v0.1.0", "current")
