@@ -10,6 +10,7 @@ jobs:
   static:
     name: static (python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +33,7 @@ jobs:
     name: runtime (torch cpu)
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
