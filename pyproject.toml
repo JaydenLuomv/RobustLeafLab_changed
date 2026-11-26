@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robustleaflab"
+description = "Inference for the frozen RobustLeafLab tomato leaf models (healthy / early blight / late blight)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "RobustLeafLab authors" }]
+keywords = ["plant-disease", "tomato", "early-blight", "late-blight", "dinov2", "resnet18"]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dynamic = ["version"]
+dependencies = [
+    "torch>=2.2,<3",
+    "torchvision>=0.17,<1",
+    "Pillow>=10,<13",
+    "numpy>=1.26,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+robustleaflab = "robustleaflab.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/kancer588-debug/RobustLeafLab"
+
+[tool.setuptools]
+packages = ["robustleaflab"]
+
+[tool.setuptools.dynamic]
+version = { attr = "robustleaflab.__version__" }
+
+[tool.setuptools.package-data]
+robustleaflab = ["directional_weights/*.pt", "directional_weights/manifest.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E741"]

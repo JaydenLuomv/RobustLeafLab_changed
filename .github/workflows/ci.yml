@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  static:
+    name: static (python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install linters
+        run: python -m pip install --upgrade pip ruff
+      - name: Lint
+        run: ruff check .
+      - name: Release manifest is regenerable
+        run: python tools/build_release_manifest.py --check
+      - name: Tests (no torch needed)
+        run: python -m unittest discover -s tests -v
+
+  runtime:
+    name: runtime (torch cpu)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install CPU torch
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - name: Install package
+        run: pip install -e . --no-deps
+      - name: Console entry point works
+        run: |
+          robustleaflab --version
+          robustleaflab list-models
+      - name: Tests that need torch
+        run: python -m unittest discover -s tests -v
